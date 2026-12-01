@@ -1,4 +1,8 @@
-# Publishes site/ to GitHub Pages (predella.org) whenever it changes on main. Actions are pinned to a commit (a tag can
+# Publishes site/ to GitHub Pages (predella.org) whenever it changes on main, and every six hours. A push waits (up to
+# 20 minutes) for the release of the version the site names to be out, as the release script pushes the site a few
+# minutes before it publishes; if it never comes, nothing deploys and the site stays as it was. Then site/changes.html is
+# rebuilt from the published releases' notes (if that fails, the copy in the repo goes out). The six-hourly run picks
+# up notes edited later and a release that came late. No release trigger: github-pages deploys from main only. Actions are pinned to a commit (a tag can
 # be moved); the comment names the release. Updated 2026-11-27: the v3/v4 set ran on the deprecated Node 20, and its
 # deploy step once failed to see the artifact its upload step had just made.
 name: Website
@@ -6,6 +10,8 @@ on:
   push:
     branches: [main]
     paths: ["site/**", ".github/workflows/pages.yml"]
+  schedule:
+    - cron: "17 */6 * * *"
   workflow_dispatch:
 permissions:
   contents: read
@@ -13,7 +19,7 @@ permissions:
   id-token: write
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   deploy:
     runs-on: ubuntu-latest
@@ -22,6 +28,90 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - name: The release the site names is out
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          want=$(grep -oE 'predella_[0-9]+[.][0-9]+[.][0-9]+_amd64[.]deb' site/index.html | head -n 1 | sed -E 's/^predella_(.*)_amd64[.]deb$/\1/')
+          [ -n "$want" ] || { echo "site/index.html names no version"; exit 1; }
+          tries=40; [ "$GITHUB_EVENT_NAME" = push ] || tries=1
+          for i in $(seq 1 "$tries"); do
+            if curl -fsS -H "Authorization: Bearer $GH_TOKEN" "https://api.github.com/repos/$GITHUB_REPOSITORY/releases/tags/v$want" -o /dev/null; then
+              echo "v$want is out"; [ "$GITHUB_EVENT_NAME" = push ] && sleep 20; exit 0  # a moment for its notes, if the push came with --update-text
+            fi
+            [ "$i" = "$tries" ] || sleep 30
+          done
+          echo "v$want is not published: not deploying"; exit 1
+      - name: Changes page from the releases' notes
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - "$GITHUB_REPOSITORY" "$GITHUB_REPOSITORY" site/changes.html <<'PY'
+          # site/changes.html from the published releases' notes (GitHub's API): the part above the "---" that the release
+          # script adds, without the closing "Have 0.x?" paragraph (the home page says how updates come) or "Good to know".
+          import html, json, os, re, sys, urllib.request
+          api_repo, link_repo, page = sys.argv[1], sys.argv[2], sys.argv[3]
+          req = urllib.request.Request(f'https://api.github.com/repos/{api_repo}/releases?per_page=100', headers={'Accept': 'application/vnd.github+json', 'User-Agent': 'predella-site'})
+          if os.environ.get('GH_TOKEN'):
+              req.add_header('Authorization', 'Bearer ' + os.environ['GH_TOKEN'])
+          rels = [r for r in json.load(urllib.request.urlopen(req, timeout=30)) if not r['draft'] and re.fullmatch(r'v\d+\.\d+\.\d+', r['tag_name'])]
+          rels.sort(key=lambda r: [int(n) for n in r['tag_name'][1:].split('.')], reverse=True)
+          def inline(s):
+              out, last = [], 0
+              for m in re.finditer(r'`([^`]+)`|\*\*(.+?)\*\*|\[([^\]]+)\]\((https?://[^)\s]+)\)', s):
+                  out.append(html.escape(s[last:m.start()], quote=False))
+                  if m.group(1): out.append(f'<code>{html.escape(m.group(1), quote=False)}</code>')
+                  elif m.group(2): out.append(f'<b>{inline(m.group(2))}</b>')
+                  else: out.append(f'<a href="{html.escape(m.group(4))}">{inline(m.group(3))}</a>')
+                  last = m.end()
+              return ''.join(out) + html.escape(s[last:], quote=False)
+          def blocks(md):
+              md = re.split(r'\n-{3,}\s*\n', md.replace('\r\n', '\n'), maxsplit=1)[0].strip()
+              out, para = [], []
+              for raw in md.split('\n\n'):
+                  lines = raw.strip('\n').split('\n')
+                  first = lines[0].strip()
+                  if re.fullmatch(r'\*\*[^*]+\*\*', first) and len(lines) == 1:
+                      out.append(('h', first[2:-2])); continue
+                  if first.startswith('- '):
+                      items = []
+                      for ln in lines:
+                          if ln.startswith('- '): items.append(ln[2:].strip())
+                          elif items: items[-1] += ' ' + ln.strip()
+                      out.append(('ul', items)); continue
+                  out.append(('p', ' '.join(l.strip() for l in lines)))
+              return out
+          def drop(bs):
+              keep, skip = [], False
+              for kind, v in bs:
+                  if kind == 'h': skip = v.lower() == 'good to know'
+                  if skip: continue
+                  if kind == 'p' and re.match(r'(Have|Already have) \d', v): continue
+                  keep.append((kind, [re.sub(r' \(below\)', '', i) for i in v] if kind == 'ul' else re.sub(r' \(below\)', '', v)))
+              return keep
+          arts = []
+          for r in rels:
+              bs = drop(blocks(r.get('body') or ''))
+              summary = bs.pop(0)[1] if bs and bs[0][0] == 'p' else ''
+              body = []
+              for kind, v in bs:
+                  if kind == 'h': body.append(f'<h3>{inline(v)}</h3>')
+                  elif kind == 'ul': body.append('<ul>' + ''.join(f'<li>{inline(i)}</li>' for i in v) + '</ul>')
+                  else: body.append(f'<p>{inline(v)}</p>')
+              v = r['tag_name'][1:]; d = (r.get('published_at') or '')[:10]
+              months = 'January February March April May June July August September October November December'.split()
+              when = f'<time datetime="{d}">{int(d[8:])} {months[int(d[5:7]) - 1]} {d[:4]}</time>' if d else ''
+              arts.append(f'<article class="ver" id="v{v}"><div><h2><a href="https://github.com/{link_repo}/releases/tag/v{v}">{v}</a></h2>{when}</div>'
+                          f'<div>{"<p class=sum>" + inline(summary) + "</p>" if summary else ""}{"".join(body)}</div></article>')
+          if not arts:
+              sys.exit('changes: no releases found; the page is left as it is')
+          text = open(page).read()
+          a, b = text.index('<!-- releases -->'), text.index('<!-- /releases -->')
+          text = text[:a] + '<!-- releases -->\n' + '\n'.join(arts) + '\n' + text[b:]
+          open(page, 'w').write(text)
+          print(f'changes: {len(arts)} releases')
+          PY
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d  # v6.0.0
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9  # v5.0.0
         with:

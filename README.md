@@ -87,4 +87,4 @@ attached to each release.
 
 ## Coming later
 
-Fedora and other Linux packages, automatic updates, Windows and Mac.
+Windows and Mac.
