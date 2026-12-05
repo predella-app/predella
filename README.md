@@ -21,7 +21,7 @@ edges, and tell us about them.
 
 ## Install
 
-1. Download **`predella_0.4.2_amd64.deb`** from the [latest release](../../releases).
+1. Download **`predella_0.4.3_amd64.deb`** from the [latest release](../../releases).
 2. Double-click it. App Center opens: click **Install**.
 3. Open **Predella** from your apps. The first time, it asks which folders to show. Change them
    later: press **Alt**, then **File → Choose Folders**.
@@ -29,16 +29,16 @@ edges, and tell us about them.
 Or download and install it in one go: paste this into a terminal (it asks for your password).
 
 ```
-cd ~/Downloads && wget -O predella_0.4.2_amd64.deb https://github.com/predella-app/predella/releases/download/v0.4.2/predella_0.4.2_amd64.deb && sudo apt install ./predella_0.4.2_amd64.deb
+cd ~/Downloads && wget -O predella_0.4.3_amd64.deb https://github.com/predella-app/predella/releases/download/v0.4.3/predella_0.4.3_amd64.deb && sudo apt install ./predella_0.4.3_amd64.deb
 ```
 
 ### Fedora
 
-Download **`predella-0.4.2.x86_64.rpm`** from the [latest release](../../releases) and double-click it
+Download **`predella-0.4.3.x86_64.rpm`** from the [latest release](../../releases) and double-click it
 (Software opens: click **Install**), or paste this into a terminal:
 
 ```
-cd ~/Downloads && curl -fLo predella-0.4.2.x86_64.rpm https://github.com/predella-app/predella/releases/download/v0.4.2/predella-0.4.2.x86_64.rpm && sudo dnf install ./predella-0.4.2.x86_64.rpm
+cd ~/Downloads && curl -fLo predella-0.4.3.x86_64.rpm https://github.com/predella-app/predella/releases/download/v0.4.3/predella-0.4.3.x86_64.rpm && sudo dnf install ./predella-0.4.3.x86_64.rpm
 ```
 
 ## Updates
@@ -46,7 +46,7 @@ cd ~/Downloads && curl -fLo predella-0.4.2.x86_64.rpm https://github.com/predell
 Predella tells you when a new version is out (and **Help → Check for Updates**). Click **Install and
 Restart**: it downloads the new version, checks it, asks for your password, installs it and restarts.
 Your folders and settings stay. (Versions before 0.3.2 only open the download page. On Fedora, versions
-before 0.4.1 open the download page: install the new `.rpm` the same way as the first one.)
+before 0.4.3 can't install updates themselves: install the new `.rpm` the same way as the first one.)
 
 ## With an AI assistant
 
