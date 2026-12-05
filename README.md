@@ -21,7 +21,7 @@ edges, and tell us about them.
 
 ## Install
 
-1. Download **`predella_0.4.3_amd64.deb`** from the [latest release](../../releases).
+1. Download **`predella_0.4.4_amd64.deb`** from the [latest release](../../releases).
 2. Double-click it. App Center opens: click **Install**.
 3. Open **Predella** from your apps. The first time, it asks which folders to show. Change them
    later: press **Alt**, then **File → Choose Folders**.
@@ -29,24 +29,24 @@ edges, and tell us about them.
 Or download and install it in one go: paste this into a terminal (it asks for your password).
 
 ```
-cd ~/Downloads && wget -O predella_0.4.3_amd64.deb https://github.com/predella-app/predella/releases/download/v0.4.3/predella_0.4.3_amd64.deb && sudo apt install ./predella_0.4.3_amd64.deb
+cd ~/Downloads && wget -O predella_0.4.4_amd64.deb https://github.com/predella-app/predella/releases/download/v0.4.4/predella_0.4.4_amd64.deb && sudo apt install ./predella_0.4.4_amd64.deb
 ```
 
 ### Fedora
 
-Download **`predella-0.4.3.x86_64.rpm`** from the [latest release](../../releases) and double-click it
+Download **`predella-0.4.4.x86_64.rpm`** from the [latest release](../../releases) and double-click it
 (Software opens: click **Install**), or paste this into a terminal:
 
 ```
-cd ~/Downloads && curl -fLo predella-0.4.3.x86_64.rpm https://github.com/predella-app/predella/releases/download/v0.4.3/predella-0.4.3.x86_64.rpm && sudo dnf install ./predella-0.4.3.x86_64.rpm
+cd ~/Downloads && curl -fLo predella-0.4.4.x86_64.rpm https://github.com/predella-app/predella/releases/download/v0.4.4/predella-0.4.4.x86_64.rpm && sudo dnf install ./predella-0.4.4.x86_64.rpm
 ```
 
 ## Updates
 
-Predella tells you when a new version is out (and **Help → Check for Updates**). Click **Install and
-Restart**: it downloads the new version, checks it, asks for your password, installs it and restarts.
-Your folders and settings stay. (Versions before 0.3.2 only open the download page. On Fedora, versions
-before 0.4.3 can't install updates themselves: install the new `.rpm` the same way as the first one.)
+Predella updates itself. A new version downloads while you work, is checked, and installs when you close Predella; no
+password needed. The symbol beside the logo (bottom left) shows when it is ready: click it to restart right away. Your
+folders and settings stay. Turn it off in **Settings**. (Versions before 0.4.4 ask first, and for your password. On Fedora,
+versions before 0.4.3 can't install updates themselves: install the new `.rpm` the same way as the first one.)
 
 ## With an AI assistant
 
@@ -70,8 +70,7 @@ Without these files, Predella works the same, just without the status on Home.
 
 Everything stays on your computer. No account, no tracking, no data collection. Predella reads the
 folders you pick and changes nothing in them, except a note's text when you edit it. Predella itself
-contacts only GitHub, to see whether a newer version exists (turn that off with
-`"checkForUpdates": false` in `~/.config/file-gallery/config.json`). A web page you open in Predella
+contacts only GitHub, to find and download new versions (turn that off in **Settings**). A web page you open in Predella
 may load its own pictures and scripts from the internet, as it would in a browser.
 
 ## Problems and ideas
