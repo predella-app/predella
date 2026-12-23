@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Predella</title>
-<meta name="description" content="Predella shows the newest files in the folders you pick as a gallery, in one window: pictures, notes, PDFs, web pages, spreadsheets. Free, for Linux.">
+<meta name="description" content="Predella shows the newest files in the folders you pick as a gallery, in one window: pictures, notes, PDFs, web pages, spreadsheets. Free, for Windows, Mac and Linux.">
 <meta property="og:image" content="https://predella.org/preview.jpg">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -23,11 +23,14 @@
     <h1>Predella</h1>
     <p class="def"><i>noun</i> the row of small paintings under the main panel of an altarpiece</p>
     <p class="say">The newest files in the folders you pick, shown as a gallery, all in one window.</p>
-    <div class="get">
-      <a class="btn" href="https://github.com/predella-app/predella/releases/download/v0.4.15/predella_0.4.15_amd64.deb">Download</a>
-      <span>for Ubuntu, Debian, Mint, or <a href="https://github.com/predella-app/predella/releases/download/v0.4.15/predella-0.4.15.x86_64.rpm">Fedora</a></span>
+    <p class="for">Download for</p>
+    <div class="get three">
+      <a class="btn" href="https://github.com/predella-app/predella/releases/download/v0.4.16/Predella-Setup-0.4.16.exe" aria-label="Download for Windows">Windows</a>
+      <a class="btn" href="https://github.com/predella-app/predella/releases/download/v0.4.16/Predella-0.4.16-mac-arm64.zip" aria-label="Download for a Mac with Apple silicon">Mac</a>
+      <a class="btn" href="https://github.com/predella-app/predella/releases/download/v0.4.16/predella_0.4.16_amd64.deb" aria-label="Download for Ubuntu, Debian and Mint">Linux</a>
     </div>
-    <p class="meta">0.4.15, beta, free</p>
+    <p class="meta">An older Mac with an Intel chip: <a href="https://github.com/predella-app/predella/releases/download/v0.4.16/Predella-0.4.16-mac-x64.zip">this one</a>. Linux is for Ubuntu, Debian and Mint; there is one for <a href="https://github.com/predella-app/predella/releases/download/v0.4.16/predella-0.4.16.x86_64.rpm">Fedora</a> too.</p>
+    <p class="meta">0.4.16, beta, free. <a href="#install">How to install</a></p>
   </div>
 
   <figure class="altar">
@@ -58,6 +61,20 @@
 <section class="install" aria-labelledby="install">
   <h2 id="install">Install</h2>
   <div>
+    <h3>Windows 10 and 11</h3>
+    <ol class="steps">
+      <li>If Edge says the file isn't commonly downloaded: click <b>…</b> beside it, <b>Keep</b>, the arrow on <b>Delete</b>, then <b>Keep anyway</b>.</li>
+      <li>Open the file you downloaded. If Windows says it protected your PC, click <b>More info</b>, then <b>Run anyway</b>. The installer can take a few seconds to show.</li>
+      <li>Predella installs and opens. Pick the folders it shows.</li>
+    </ol>
+    <h3>Mac, macOS 13 and later</h3>
+    <ol class="steps">
+      <li>Open the file you downloaded, then open <b>Predella</b>. macOS says “Predella” Not Opened: click <b>Done</b>, not the blue button. (On macOS 13 and 14 it has other words: <b>OK</b> or <b>Cancel</b>.)</li>
+      <li>In <b>System Settings → Privacy &amp; Security</b>, scroll down, click <b>Open Anyway</b>, then <b>Open Anyway</b> once more, and give your Mac's password.</li>
+      <li>Let Predella move to your Applications folder, and pick the folders it shows.</li>
+    </ol>
+    <p class="why">Windows and macOS ask, once, because Predella is not registered with Microsoft or Apple yet. A PC with Windows' Smart App Control switched on refuses every app that isn't, so Predella can't be installed there yet.</p>
+    <h3>Linux</h3>
     <ol class="steps">
       <li>Open the file you downloaded and click <b>Install</b>.</li>
       <li>Start <b>Predella</b> from your apps and pick the folders it shows.</li>
@@ -65,13 +82,14 @@
     <p class="or">Or in a terminal:</p>
     <div class="cmds">
       <figure class="cmd"><figcaption>.deb</figcaption>
-        <pre id="cmd-deb">cd ~/Downloads &amp;&amp; wget -O predella_0.4.15_amd64.deb https://github.com/predella-app/predella/releases/download/v0.4.15/predella_0.4.15_amd64.deb &amp;&amp; sudo apt install ./predella_0.4.15_amd64.deb</pre>
+        <pre id="cmd-deb">cd ~/Downloads &amp;&amp; wget -O predella_0.4.16_amd64.deb https://github.com/predella-app/predella/releases/download/v0.4.16/predella_0.4.16_amd64.deb &amp;&amp; sudo apt install ./predella_0.4.16_amd64.deb</pre>
         <button class="copy" type="button" data-copy="cmd-deb">Copy</button></figure>
       <figure class="cmd"><figcaption>.rpm</figcaption>
-        <pre id="cmd-rpm">cd ~/Downloads &amp;&amp; curl -fLo predella-0.4.15.x86_64.rpm https://github.com/predella-app/predella/releases/download/v0.4.15/predella-0.4.15.x86_64.rpm &amp;&amp; sudo dnf install ./predella-0.4.15.x86_64.rpm</pre>
+        <pre id="cmd-rpm">cd ~/Downloads &amp;&amp; curl -fLo predella-0.4.16.x86_64.rpm https://github.com/predella-app/predella/releases/download/v0.4.16/predella-0.4.16.x86_64.rpm &amp;&amp; sudo dnf install ./predella-0.4.16.x86_64.rpm</pre>
         <button class="copy" type="button" data-copy="cmd-rpm">Copy</button></figure>
     </div>
-    <p>Predella tells you when a new version is out. <b>Install and Restart</b> checks the release's signature, installs it and restarts, and your folders and settings stay. Installed from the .rpm, it opens the release page instead.</p>
+    <h3>Updates</h3>
+    <p class="why">Predella updates itself: a new version downloads while you work, is checked against Predella's signature, and installs when you close it. Your folders and settings stay. You can turn that off in Settings.</p>
     <details>
       <summary>An AI assistant can keep each project's CurrentState.md</summary>
       <p>Paste this into its instructions (<code>AGENTS.md</code>, or <code>CLAUDE.md</code> for Claude Code):</p>
